@@ -29,6 +29,8 @@ export interface CameraProps {
     semGaleria?: boolean;
     /** Mínimo de fotos para liberar "Pronto" (mostra "Pronto · 2 de 4"). */
     minimo?: number;
+    /** Máximo de fotos do lote: no limite, o disparo trava. */
+    maximo?: number;
   };
   /** Carimbo ao vivo sobre o visor (check-in: hora do sistema, obra e pessoa). */
   carimbo?: string[];
@@ -94,6 +96,8 @@ export function Camera({
       streamRef.current = null;
     };
   }, []);
+
+  const noLimite = lote?.maximo != null && lote.miniaturas.length >= lote.maximo;
 
   function capturarDoVideo() {
     const v = videoRef.current;
@@ -199,8 +203,16 @@ export function Camera({
         <button
           type="button"
           className={styles.disparo}
-          aria-label={pendente ? 'Enviando foto' : erro ? 'Escolher foto' : 'Tirar foto'}
-          disabled={pendente || (!erro && !aoVivo)}
+          aria-label={
+            noLimite
+              ? `Limite de ${lote?.maximo} fotos`
+              : pendente
+                ? 'Enviando foto'
+                : erro
+                  ? 'Escolher foto'
+                  : 'Tirar foto'
+          }
+          disabled={noLimite || pendente || (!erro && !aoVivo)}
           onClick={() => (erro ? fileRef.current?.click() : capturarDoVideo())}
         />
         {lote ? (
