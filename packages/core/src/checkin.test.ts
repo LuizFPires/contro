@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAXIMO_FOTOS_CHECKIN,
+  MINIMO_FOTOS_CHECKIN,
   aguardaGestor,
   checkinValido,
   distanciaMetros,
@@ -19,6 +21,13 @@ import { calcularScoreEquipe, type ItemEquipe } from './score';
 import { analisarScoreEquipe } from './scoreAnalise';
 
 const OBRA = { lat: -19.9711, lng: -43.9634 };
+
+describe('fotos do check-in', () => {
+  it('pede pelo menos 4 e aceita até 30 (obra grande)', () => {
+    expect(MINIMO_FOTOS_CHECKIN).toBe(4);
+    expect(MAXIMO_FOTOS_CHECKIN).toBe(30);
+  });
+});
 
 describe('localização', () => {
   it('distância em metros (haversine)', () => {

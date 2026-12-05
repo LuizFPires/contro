@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   PERIODOS_FREQUENCIA,
   QUANTIDADES_FREQUENCIA,
+  MAXIMO_FOTOS_CHECKIN,
   MINIMO_FOTOS_CHECKIN,
   aguardaGestor,
   checkinValido,
@@ -117,7 +118,7 @@ export function CheckinAba({
   const carimbo = linhasCarimbo(obraNome, nomeEu, agora);
 
   async function capturar(file: File) {
-    if (fotos.length >= 10) return;
+    if (fotos.length >= MAXIMO_FOTOS_CHECKIN) return;
     const quando = new Date();
     try {
       const { localId, blob } = await guardarFotoCarimbada(
@@ -298,7 +299,9 @@ export function CheckinAba({
         kicker={
           fotos.length < MINIMO_FOTOS_CHECKIN
             ? `Check-in · tire pelo menos ${MINIMO_FOTOS_CHECKIN} fotos (${fotos.length} de ${MINIMO_FOTOS_CHECKIN})`
-            : `Check-in · ${fotos.length} fotos`
+            : fotos.length >= MAXIMO_FOTOS_CHECKIN
+              ? `Check-in · ${fotos.length} fotos · limite atingido`
+              : `Check-in · ${fotos.length} fotos`
         }
         titulo={obraNome}
         carimbo={carimbo}
@@ -309,6 +312,7 @@ export function CheckinAba({
           onPronto: () => setEtapa('conferir'),
           semGaleria: true,
           minimo: MINIMO_FOTOS_CHECKIN,
+          maximo: MAXIMO_FOTOS_CHECKIN,
         }}
       />
     );
@@ -463,7 +467,7 @@ export function CheckinAba({
                 </button>
               </div>
             ))}
-            {fotos.length < 10 ? (
+            {fotos.length < MAXIMO_FOTOS_CHECKIN ? (
               <button type="button" className={styles.maisFoto} onClick={() => setEtapa('camera')}>
                 <Icon name="plus" size={22} />
                 Mais uma foto
