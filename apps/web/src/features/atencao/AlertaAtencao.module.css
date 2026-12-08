@@ -1,0 +1,198 @@
+/* Alerta ao abrir o app (protótipo "Chamar atenção", 08/12/2026). */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(24 24 24 / 62%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.folha {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--contro-white);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation:
+    entra 0.2s ease-out,
+    treme 0.6s 0.2s ease-in-out 2;
+}
+@keyframes entra {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes treme {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  50%,
+  90% {
+    transform: translateX(-10px) rotate(-1deg);
+  }
+  30%,
+  70% {
+    transform: translateX(10px) rotate(1deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folha {
+    animation: none;
+  }
+}
+.topo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.selo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--contro-late-bg);
+  color: var(--contro-late);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.titulo {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+}
+.resumo {
+  margin: 0;
+  font-size: 14px;
+  color: #555;
+}
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rotulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #555;
+}
+.chamado {
+  border: 2px solid var(--contro-black);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chamadoTopo {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.chamadoTopo span {
+  color: #555;
+}
+.recado {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sobre {
+  margin: 0;
+  font-size: 13px;
+  color: #555;
+}
+.obra {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.obraNome {
+  font-size: 15px;
+  font-weight: 800;
+}
+.atraso {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  text-align: left;
+  background: var(--contro-late-bg);
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--contro-black);
+  font: inherit;
+  cursor: pointer;
+}
+.atrasoIcone {
+  flex-shrink: 0;
+  color: var(--contro-late);
+}
+.atrasoTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.atrasoQuando {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--contro-late);
+}
+.botoes {
+  display: flex;
+  gap: 8px;
+}
+.primario,
+.terciario,
+.secundario {
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+.primario {
+  flex: 1;
+  border: 0;
+  background: var(--contro-turquoise);
+  color: var(--contro-black);
+}
+.terciario {
+  flex: 1;
+  border: 1.5px solid rgb(24 24 24 / 30%);
+  background: var(--contro-white);
+  color: var(--contro-black);
+}
+.secundario {
+  min-height: 44px;
+  border: 0;
+  background: var(--contro-black);
+  color: var(--contro-white);
+  font-size: 14px;
+}

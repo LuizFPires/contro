@@ -15,6 +15,7 @@ import { ItemMenu, PerfilSheet } from '../features/perfil/PerfilSheet';
 import { useConfigAvisos } from '../features/avisos/useConfigAvisos';
 import { hojeISO } from '../features/obras/api';
 import { formatarDataCurta } from '../lib/datas';
+import { ChamarAtencaoSheet } from '../features/atencao/ChamarAtencaoSheet';
 import styles from './MinhasObras.module.css';
 
 export type DestinoInicio =
@@ -76,6 +77,8 @@ export function MinhasObras({
   // Onde a pessoa estava (lista/nova obra, obra aberta, aba) fica lembrado.
   const [vista, setVista] = useLembrado<'lista' | 'nova'>('inicio:vista', 'lista');
   const [perfilAberto, setPerfilAberto] = useState(false);
+  // Chamar atenção de alguém, assunto livre (Gestor e Coordenador).
+  const [chamarAberto, setChamarAberto] = useState(false);
   // Dia e horário da reunião vêm da configuração do gestor.
   const { config: agenda } = useConfigAvisos();
   const [obraAberta, setObraAberta] = useLembrado<{
@@ -326,6 +329,14 @@ export function MinhasObras({
               {ehGestor ? (
                 <>
                   <ItemMenu
+                    icon="megafone"
+                    rotulo="Chamar atenção"
+                    onClick={() => {
+                      setPerfilAberto(false);
+                      setChamarAberto(true);
+                    }}
+                  />
+                  <ItemMenu
                     icon="calendario"
                     rotulo="Reunião e avisos"
                     onClick={() => {
@@ -354,6 +365,14 @@ export function MinhasObras({
               ) : null}
             </>
           }
+        />
+      ) : null}
+
+      {ehGestor && pessoa ? (
+        <ChamarAtencaoSheet
+          open={chamarAberto}
+          onClose={() => setChamarAberto(false)}
+          euId={pessoa.id}
         />
       ) : null}
     </div>
