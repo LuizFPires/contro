@@ -91,6 +91,8 @@ export function usePessoasChamaveis() {
         .eq('ativo', true)
         .eq('acesso_contorno', true)
         .is('deleted_at', null)
+        // Só quem tem login recebe o aviso.
+        .not('user_id', 'is', null)
         .order('nome');
       if (error) throw error;
       return ((data ?? []) as { id: string; nome: string; perfil: string }[]).map((p) => ({

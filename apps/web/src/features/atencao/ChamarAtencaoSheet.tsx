@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ATALHOS_RECADO,
   GRUPOS_CHAMADO,
@@ -42,19 +42,25 @@ export function ChamarAtencaoSheet({
   const [sel, setSel] = useState<string[]>([]);
   const [recado, setRecado] = useState('');
   const [obraId, setObraId] = useState<string | null>(null);
-  const preKey = preSelecionados.join(',');
+  // Zera só ao abrir (uma nova busca das tarefas não apaga o que se digita).
+  const preRef = useRef(preSelecionados);
+  preRef.current = preSelecionados;
+  const estavaAberto = useRef(false);
   useEffect(() => {
-    if (!open) return;
-    setSel(preKey ? preKey.split(',').filter((id) => id !== euId) : []);
-    setRecado('');
-    setObraId(null);
-  }, [open, preKey, euId]);
+    if (open && !estavaAberto.current) {
+      setSel(preRef.current.filter((id) => id !== euId));
+      setRecado('');
+      setObraId(null);
+    }
+    estavaAberto.current = open;
+  }, [open, euId]);
 
+  const validos = sel.filter((id) => pessoas.some((p) => p.id === id));
   const nomes = pessoas.filter((p) => sel.includes(p.id)).map((p) => p.nome);
-  const tudo = pessoas.length > 0 && sel.length === pessoas.length;
+  const tudo = pessoas.length > 0 && pessoas.every((p) => sel.includes(p.id));
   const livre = !atividade;
   const texto = recado.trim();
-  const podeEnviar = sel.length > 0 && (!livre || texto.length > 0) && !chamar.isPending;
+  const podeEnviar = validos.length > 0 && (!livre || texto.length > 0) && !chamar.isPending;
   const destino = rotuloDestino(nomes, pessoas.length);
 
   const alternar = (id: string) =>
@@ -64,7 +70,7 @@ export function ChamarAtencaoSheet({
     if (!podeEnviar) return;
     chamar.mutate(
       {
-        para: sel,
+        para: validos,
         mensagem: texto || null,
         atividadeId: atividade?.id ?? null,
         obraId: livre ? obraId : null,
@@ -91,7 +97,7 @@ export function ChamarAtencaoSheet({
 
         <div className={styles.cabecalhoLista}>
           <span className={styles.rotulo}>
-            Para quem · {sel.length} de {pessoas.length}
+            Para quem · {validos.length} de {pessoas.length}
           </span>
           <button
             type="button"

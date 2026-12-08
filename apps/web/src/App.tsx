@@ -279,6 +279,22 @@ export function App() {
             />
           )}
         </PullToRefresh>
+        {/* Chamar atenção é da Contorno: o alerta aparece aqui também e leva para lá. */}
+        {disponiveis.includes('contorno') ? (
+          <AlertaAtencao
+            pessoaId={pessoa.id}
+            nome={pessoa.nome}
+            onAbrirAtividade={(obraId, atividadeId) => {
+              setAbrirObra({ id: obraId, atividadeId });
+              irPara('contorno');
+              setTela('inicio');
+            }}
+            onVerHoje={() => {
+              irPara('contorno');
+              irNav('hoje');
+            }}
+          />
+        ) : null}
         <SyncIndicator />
       </div>
     );

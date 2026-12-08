@@ -1,7 +1,7 @@
 -- Chamar atenção (08/12/2026, protótipo aprovado pelo usuário).
 --
 -- 1) Automático: uma vez por dia útil, no horário dos avisos do dia
---    (config_avisos.tarefas_hora), cada pessoa recebe a lista das atividades
+--    (config_avisos.acoes_hora; desligado com acoes_ativo), cada pessoa recebe a lista das atividades
 --    que ENTRARAM em atraso desde o último dia útil (fim previsto no dia útil
 --    anterior até ontem). Vai para quem tem a tarefa aberta vinculada à
 --    atividade; sem tarefa, para os Gestores e Coordenadores da Contorno.
@@ -63,8 +63,10 @@ grant execute on function contro_e_gestor_contorno() to authenticated;
 alter table chamado_atencao enable row level security;
 create policy chamado_atencao_sel on chamado_atencao for select to authenticated
   using (
-    para_id = public.contro_pessoa_atual()
-    or de_id = public.contro_pessoa_atual()
+    -- contro_pessoa_atual() não é executável por authenticated: a pessoa
+    -- de quem lê sai direto da tabela (a RLS de pessoa deixa ler a própria).
+    para_id = (select p.id from public.pessoa p where p.user_id = auth.uid() and p.deleted_at is null)
+    or de_id = (select p.id from public.pessoa p where p.user_id = auth.uid() and p.deleted_at is null)
     or (obra_id is not null and public.contro_e_gestor_contorno()
         and public.contro_ve_obra(obra_id))
   );
@@ -202,11 +204,13 @@ declare
   v_dow int := extract(isodow from (p_agora at time zone 'America/Sao_Paulo'));
   v_desde date;
   v_hora_aviso time;
+  v_ativo boolean;
   v_n int := 0;
   r record;
 begin
   if v_dow > 5 then return 0; end if;
-  select tarefas_hora into v_hora_aviso from public.config_avisos where id;
+  select acoes_hora, acoes_ativo into v_hora_aviso, v_ativo from public.config_avisos where id;
+  if not coalesce(v_ativo, true) then return 0; end if;
   if v_hora < coalesce(v_hora_aviso, '08:00') then return 0; end if;
   -- Último dia útil antes de hoje (na segunda, a sexta).
   v_desde := v_hoje - case when v_dow = 1 then 3 else 1 end;
@@ -225,7 +229,9 @@ begin
       select n.*, t.responsavel_id as para_id
       from novas n
       join public.tarefa t on t.vinculo_tipo = 'atividade' and t.vinculo_id = n.id
-        and t.status = 'aberta' and t.deleted_at is null and t.responsavel_id is not null
+        and t.status = 'aberta' and t.deleted_at is null
+      join public.pessoa rp on rp.id = t.responsavel_id
+        and rp.ativo and rp.deleted_at is null and rp.acesso_contorno and rp.user_id is not null
       union
       -- Sem tarefa: Gestores e Coordenadores da Contorno.
       select n.*, g.id
@@ -233,9 +239,12 @@ begin
       cross join public.pessoa g
       where g.perfil = 'gestor' and g.ativo and g.deleted_at is null and g.acesso_contorno
         and not exists (
+          -- Sem tarefa com responsável que receba aviso (ativo, com login).
           select 1 from public.tarefa t
+          join public.pessoa rp on rp.id = t.responsavel_id
           where t.vinculo_tipo = 'atividade' and t.vinculo_id = n.id
-            and t.status = 'aberta' and t.deleted_at is null and t.responsavel_id is not null
+            and t.status = 'aberta' and t.deleted_at is null
+            and rp.ativo and rp.deleted_at is null and rp.acesso_contorno and rp.user_id is not null
         )
     )
     select d.para_id, p.user_id,
