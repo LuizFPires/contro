@@ -44,6 +44,38 @@
   font-size: 14px;
   color: #696969;
 }
+.pctBloco {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+/* Última atualização do % (08/12/2026): "08-dez-2026"; parada há 7 dias ou
+   mais, ganha o alerta em vermelho (ritmo atrasado). */
+.atualizado,
+.atualizadoAlerta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: #696969;
+  white-space: nowrap;
+}
+.atualizadoAlerta {
+  color: var(--contro-late);
+  font-weight: 700;
+}
+.somenteLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .pct {
   font-size: 28px;
   font-weight: 800;

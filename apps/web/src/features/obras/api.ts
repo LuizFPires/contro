@@ -79,6 +79,11 @@ export interface ObraResumo {
   entregaPrevista: string;
   /** Inauguração prevista depois da planejada (null = no prazo). */
   risco: { original: string; prevista: string; atrasoDu: number } | null;
+  /**
+   * Instante da última atualização do % (avanço, conclusão, reabertura,
+   * medição); null = nunca avançou; undefined = não deu para saber.
+   */
+  ultimoAvancoEm?: string | null;
 }
 
 interface LinhaAtv {
@@ -210,61 +215,73 @@ export async function listarObras(ambiente: Ambiente): Promise<ObraResumo[]> {
       return resto as T;
     });
   const emb = 'o:obra!inner(ambiente,status,deleted_at)';
-  const [obrasRes, fasesRes, atvsRes, depsRes, provsRes, tarefasRes, pendRes, cfgRes, liberaRes] =
-    await Promise.all([
+  const [
+    obrasRes,
+    fasesRes,
+    atvsRes,
+    depsRes,
+    provsRes,
+    tarefasRes,
+    pendRes,
+    cfgRes,
+    liberaRes,
+    ultimoRes,
+  ] = await Promise.all([
+    sb
+      .from('obra')
+      .select('id,nome,modelo_rotulo,inicio,entrega_original,ambiente')
+      .eq('status', 'ativa')
+      .eq('ambiente', ambiente)
+      .is('deleted_at', null),
+    doAmbiente(
+      sb.from('obra_fase').select(`id,obra_id,ordem,titulo,preliminar,${emb}`).order('ordem'),
+    ),
+    doAmbiente(
       sb
-        .from('obra')
-        .select('id,nome,modelo_rotulo,inicio,entrega_original,ambiente')
-        .eq('status', 'ativa')
-        .eq('ambiente', ambiente)
+        .from('obra_atividade')
+        .select(
+          'id,obra_id,nome,fase_id,duracao_du,pai_id,em_sequencia,inicio_manual,concluida_em,' +
+            `mapa_antecedencia_du,avanco_pct,prestador,fim_previsto_calc,${emb}`,
+        )
         .is('deleted_at', null),
-      doAmbiente(
-        sb.from('obra_fase').select(`id,obra_id,ordem,titulo,preliminar,${emb}`).order('ordem'),
-      ),
-      doAmbiente(
-        sb
-          .from('obra_atividade')
-          .select(
-            'id,obra_id,nome,fase_id,duracao_du,pai_id,em_sequencia,inicio_manual,concluida_em,' +
-              `mapa_antecedencia_du,avanco_pct,prestador,fim_previsto_calc,${emb}`,
-          )
-          .is('deleted_at', null),
-      ),
-      doAmbiente(
-        sb
-          .from('obra_dependencia')
-          .select(`obra_id,atividade_id,predecessora_id,defasagem_du,${emb}`),
-      ),
-      doAmbiente(
-        sb
-          .from('obra_providencia')
-          .select(
-            `id,obra_id,atividade_id,tipo,descricao,status,antecedencia_du,duracao_du,providenciar_ate,${emb}`,
-          )
-          .is('deleted_at', null),
-      ),
-      doAmbiente(
-        sb
-          .from('tarefa')
-          .select(
-            'id,obra_id,texto,prazo,status,responsavel_nome,vinculo_tipo,vinculo_id,' +
-              `responsavel:pessoa!responsavel_id(nome),${emb}`,
-          )
-          .eq('status', 'aberta')
-          .is('deleted_at', null),
-      ),
-      doAmbiente(
-        sb
-          .from('pendencia')
-          .select(
-            `id,obra_id,titulo,criticidade,apontada_em,prazo,responsavel_id,responsavel_nome,responsavel:pessoa!responsavel_id(nome),${emb}`,
-          )
-          .eq('status', 'aberta')
-          .is('deleted_at', null),
-      ),
-      sb.from('config_avisos').select('pend_alta_du,pend_media_du,pend_baixa_du').maybeSingle(),
-      doAmbiente(sb.from('obra_mapa_libera').select(`mapa_id,atividade_id,${emb}`)),
-    ]);
+    ),
+    doAmbiente(
+      sb
+        .from('obra_dependencia')
+        .select(`obra_id,atividade_id,predecessora_id,defasagem_du,${emb}`),
+    ),
+    doAmbiente(
+      sb
+        .from('obra_providencia')
+        .select(
+          `id,obra_id,atividade_id,tipo,descricao,status,antecedencia_du,duracao_du,providenciar_ate,${emb}`,
+        )
+        .is('deleted_at', null),
+    ),
+    doAmbiente(
+      sb
+        .from('tarefa')
+        .select(
+          'id,obra_id,texto,prazo,status,responsavel_nome,vinculo_tipo,vinculo_id,' +
+            `responsavel:pessoa!responsavel_id(nome),${emb}`,
+        )
+        .eq('status', 'aberta')
+        .is('deleted_at', null),
+    ),
+    doAmbiente(
+      sb
+        .from('pendencia')
+        .select(
+          `id,obra_id,titulo,criticidade,apontada_em,prazo,responsavel_id,responsavel_nome,responsavel:pessoa!responsavel_id(nome),${emb}`,
+        )
+        .eq('status', 'aberta')
+        .is('deleted_at', null),
+    ),
+    sb.from('config_avisos').select('pend_alta_du,pend_media_du,pend_baixa_du').maybeSingle(),
+    doAmbiente(sb.from('obra_mapa_libera').select(`mapa_id,atividade_id,${emb}`)),
+    // Última atualização do % por obra (data sob o % no card).
+    sb.rpc('contro_ultimo_avanco', { p_ambiente: ambiente }),
+  ]);
   const obras = obrasDoAmbiente(
     (obrasRes.data ?? []) as {
       id: string;
@@ -277,6 +294,15 @@ export async function listarObras(ambiente: Ambiente): Promise<ObraResumo[]> {
     ambiente,
   );
   if (obras.length === 0) return [];
+  // Sem a função (ou com erro), o card só não mostra a data.
+  const ultimoPorObra = ultimoRes.error
+    ? null
+    : new Map(
+        ((ultimoRes.data ?? []) as { obra_id: string; em: string | null }[]).map((u) => [
+          u.obra_id,
+          u.em,
+        ]),
+      );
   const liberaPorMapa = new Map<string, string[]>();
   for (const l of semO<{ mapa_id: string; atividade_id: string }>(liberaRes.data))
     liberaPorMapa.set(l.mapa_id, [...(liberaPorMapa.get(l.mapa_id) ?? []), l.atividade_id]);
@@ -506,6 +532,7 @@ export async function listarObras(ambiente: Ambiente): Promise<ObraResumo[]> {
       acoesHoje: contaEstado('hoje'),
       providenciasSemDono: semDono,
       atividadesSemDono: atvSemDono,
+      ultimoAvancoEm: ultimoPorObra ? (ultimoPorObra.get(o.id) ?? null) : undefined,
       ...(() => {
         try {
           const p = previsaoEntrega({
