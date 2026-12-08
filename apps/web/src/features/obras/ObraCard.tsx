@@ -1,7 +1,7 @@
-import { ritmoTexto } from '@contro/core';
+import { formatarDataTraco, ritmoTexto, ultimoAvanco } from '@contro/core';
 import { Icon } from '@contro/ui';
 import { formatarDataCurta } from '../../lib/datas';
-import type { ObraResumo } from './api';
+import { hojeISO, type ObraResumo } from './api';
 import styles from './ObraCard.module.css';
 
 export function ObraCard({
@@ -16,6 +16,11 @@ export function ObraCard({
 }) {
   const ritmo = ritmoTexto(obra.ritmoDias, true);
   const n = obra.atividadesAtrasadas;
+  // Data da última atualização do % (undefined = não deu para saber: some).
+  const ult =
+    obra.ultimoAvancoEm === undefined
+      ? null
+      : ultimoAvanco(obra.ultimoAvancoEm, obra.inicio, hojeISO(), obra.pct);
   const faseTxt =
     obra.faseAtualN && obra.faseAtual
       ? `Em execução · Fase ${obra.faseAtualN} de ${obra.nFases} · ${obra.faseAtual}`
@@ -29,9 +34,32 @@ export function ObraCard({
             <span className={styles.nome}>{obra.nome}</span>
             <span className={styles.fase}>{faseTxt}</span>
           </span>
-          <span className={styles.pct}>
-            {Math.round(obra.pct * 100)}
-            <span>%</span>
+          <span className={styles.pctBloco}>
+            <span className={styles.pct}>
+              {Math.round(obra.pct * 100)}
+              <span>%</span>
+            </span>
+            {ult ? (
+              <span
+                className={ult.alerta ? styles.atualizadoAlerta : styles.atualizado}
+                title={
+                  ult.alerta
+                    ? `Sem avanço há ${ult.diasParado} dias`
+                    : ult.dia
+                      ? 'Última atualização do avanço'
+                      : undefined
+                }
+              >
+                {ult.alerta ? <Icon name="alert" size={14} strokeWidth={2.2} /> : null}
+                {ult.dia ? formatarDataTraco(ult.dia) : 'sem avanço'}
+                {ult.alerta ? (
+                  <span className={styles.somenteLeitor}>
+                    {' '}
+                    · sem avanço há {ult.diasParado} dias
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
           </span>
         </span>
 

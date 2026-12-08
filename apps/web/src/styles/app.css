@@ -11,6 +11,13 @@ body,
   min-height: 100dvh;
 }
 
+/* Topo todo preto (pedido do usuário, 08/12/2026): o fundo da página por trás
+   do app é preto, e o Safari pinta a faixa da barra de status com ele (o
+   theme-color sozinho não basta no iOS). O app em si segue em #F6F6F6. */
+html {
+  background: var(--contro-black);
+}
+
 .app-shell {
   display: flex;
   flex-direction: column;
