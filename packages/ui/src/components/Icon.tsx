@@ -70,6 +70,14 @@ const paths = {
     </>
   ),
   chevronDown: <polyline points="6 9 12 15 18 9" />,
+  /** Chamar atenção (megafone), 08/12/2026. */
+  megafone: (
+    <>
+      <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+    </>
+  ),
   sino: (
     <>
       <path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z" />

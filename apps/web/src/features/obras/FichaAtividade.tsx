@@ -39,6 +39,9 @@ import { useObraTarefas } from './useObraTarefas';
 import { QuemCuida } from './QuemCuida';
 import { RodapeAvanco } from './RodapeAvanco';
 import { useQuemCuida } from './useQuemCuida';
+import { usePerfil } from '../perfil/usePerfil';
+import { BotaoChamarAtencao } from '../atencao/BotaoChamarAtencao';
+import { ChamarAtencaoSheet } from '../atencao/ChamarAtencaoSheet';
 import styles from './FichaAtividade.module.css';
 
 type Tipo = 'contratacao' | 'locacao' | 'compra';
@@ -83,6 +86,11 @@ export function FichaAtividade({
   // Câmera para concluir ou para anexar a foto a uma conclusão sem foto.
   const [camera, setCamera] = useState<'concluir' | 'anexar' | null>(null);
   const [ajustes, setAjustes] = useState(false);
+  // Chamar atenção (botão vermelho, Gestor e Coordenador): folha por cima.
+  const { data: pessoa } = usePerfil();
+  const podeChamar = pessoa?.perfil === 'gestor';
+  const [chamando, setChamando] = useState(false);
+  useEffect(() => setChamando(false), [atividadeId]);
   // Gaveta do quantitativo (por cima da ficha).
   const [quantAberto, setQuantAberto] = useState(false);
   useEffect(() => setQuantAberto(false), [atividadeId]);
@@ -199,7 +207,7 @@ export function FichaAtividade({
 
   return (
     <>
-      <BottomSheet open={Boolean(atividadeId) && !camera} onClose={onClose}>
+      <BottomSheet open={Boolean(atividadeId) && !camera && !chamando} onClose={onClose}>
         <div className={styles.ficha}>
           <div className={styles.topo}>
             <div className={styles.topoTexto}>
@@ -295,6 +303,10 @@ export function FichaAtividade({
               ) : null}
             </div>
           </div>
+
+          {podeChamar && !a.concluida_em ? (
+            <BotaoChamarAtencao atividadeId={a.id} onChamar={() => setChamando(true)} />
+          ) : null}
 
           <CampoPrestador
             key={a.id}
@@ -688,6 +700,17 @@ export function FichaAtividade({
         }
       />
 
+      {podeChamar && pessoa ? (
+        <ChamarAtencaoSheet
+          open={chamando}
+          onClose={() => setChamando(false)}
+          euId={pessoa.id}
+          atividade={{ id: a.id, nome: a.nome, obraNome: obra.nome }}
+          preSelecionados={
+            quemCuida.get(a.id)?.responsavel_id ? [quemCuida.get(a.id)!.responsavel_id!] : []
+          }
+        />
+      ) : null}
       {camera === 'concluir' ? (
         <Camera
           kicker="Foto de conclusão"

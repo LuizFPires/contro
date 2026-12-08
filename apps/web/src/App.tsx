@@ -34,6 +34,7 @@ import { MinhasAcoesScreen } from './features/obras/MinhasAcoesScreen';
 import { LogScreen } from './features/log/LogScreen';
 import { ScoreScreen } from './features/score/ScoreScreen';
 import { NavInferior, type ItemNav } from './screens/NavInferior';
+import { AlertaAtencao } from './features/atencao/AlertaAtencao';
 
 export function App() {
   const { carregando, session, recovery, fecharRecovery } = useSession();
@@ -159,7 +160,7 @@ export function App() {
     }
     if (ir === 'reuniao' || ir === 'tarefas' || ir === 'minhas' || ir === 'score' || ir === 'log')
       setTela(ir);
-    else if (ir === 'hoje') setTela('inicio');
+    else if (ir === 'hoje' || ir === 'atencao') setTela('inicio');
     // Os avisos são da Contorno: o ambiente é ajustado quando o perfil carregar.
     setAvisoPendente('contorno');
     window.history.replaceState(null, '', window.location.pathname);
@@ -378,6 +379,16 @@ export function App() {
           />
         )}
       </PullToRefresh>
+      {/* Chamar atenção: alerta na cara ao abrir o app (treme e vibra). */}
+      <AlertaAtencao
+        pessoaId={pessoa.id}
+        nome={pessoa.nome}
+        onAbrirAtividade={(obraId, atividadeId) => {
+          setAbrirObra({ id: obraId, atividadeId });
+          setTela('inicio');
+        }}
+        onVerHoje={() => irNav('hoje')}
+      />
       <SyncIndicator />
     </div>
   );

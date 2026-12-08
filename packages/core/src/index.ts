@@ -29,6 +29,7 @@ export * from './recuperacao';
 export * from './dependencias';
 export * from './avanco';
 export * from './ultimoAvanco';
+export * from './atencao';
 export * from './busca';
 export * from './agendaReuniao';
 export * from './acoes';
