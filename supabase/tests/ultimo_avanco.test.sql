@@ -24,10 +24,10 @@ reset role;
 
 create temp table alvo as
   select o.id as obra_id,
-    (select oa.id from obra_atividade oa
+    (select oa.id from obra_atividade oa join obra_fase f on f.id = oa.fase_id
       where oa.obra_id = o.id and oa.pai_id is null and oa.mapa_antecedencia_du is null
-        and oa.deleted_at is null
-      order by oa.ordem limit 1) as atv_id
+        and oa.deleted_at is null and not f.preliminar
+      order by f.ordem, oa.ordem limit 1) as atv_id
   from obra o where o.nome = 'Obra Último Avanço';
 grant select on alvo to authenticated;
 

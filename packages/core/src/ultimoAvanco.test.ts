@@ -24,6 +24,8 @@ describe('última atualização do avanço', () => {
 
   it('obra concluída (100%) não alerta', () => {
     expect(ultimoAvanco('2026-10-01', '2026-09-01', '2026-12-08', 1).alerta).toBe(false);
+    // 99,6% aparece como 100% no card: também não alerta.
+    expect(ultimoAvanco('2026-10-01', '2026-09-01', '2026-12-08', 0.996).alerta).toBe(false);
   });
 
   it('sem nenhum avanço conta a partir do início da obra', () => {

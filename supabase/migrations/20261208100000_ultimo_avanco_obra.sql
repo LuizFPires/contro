@@ -2,9 +2,10 @@
 -- pedido do usuário): aparece sob o % no card de "Minhas obras", com alerta
 -- depois de 7 dias sem avanço.
 --
--- Conta como atualização do %: avanço parcial ('avanco'), conclusão e
--- reabertura de atividade ou subitem ('concluida', 'reaberta', 'subitem') e
--- medição lançada ou editada (atividade com quantitativo).
+-- Conta só o que mexe no % da obra: atividades de topo fora das fases
+-- preliminares (o pré-obra e os subitens não entram no %). Eventos que mudam
+-- o %: avanço parcial, conclusão, reabertura, medição (lançada, editada,
+-- excluída, restaurada) e mudança do quantitativo (recalcula o avanço medido).
 --
 -- security invoker: a RLS das tabelas (contro_ve_obra) vale como numa
 -- consulta direta; quem não vê a obra não recebe a linha dela.
@@ -21,15 +22,20 @@ as $$
       (select max(e.em)
          from public.obra_atividade_evento e
          join public.obra_atividade a on a.id = e.atividade_id
+         join public.obra_fase f on f.id = a.fase_id
         where a.obra_id = o.id
           and a.deleted_at is null
-          and e.tipo in ('avanco', 'concluida', 'reaberta', 'subitem')),
+          and a.pai_id is null
+          and not f.preliminar
+          and e.tipo in ('avanco', 'concluida', 'reaberta', 'medicao', 'medicao_editada',
+                         'medicao_excluida', 'medicao_restaurada', 'quantitativo')),
       (select max(a.concluida_em)
          from public.obra_atividade a
-        where a.obra_id = o.id and a.deleted_at is null),
-      (select max(coalesce(m.editado_em, m.criado_em))
-         from public.obra_medicao m
-        where m.obra_id = o.id and m.deleted_at is null)
+         join public.obra_fase f on f.id = a.fase_id
+        where a.obra_id = o.id
+          and a.deleted_at is null
+          and a.pai_id is null
+          and not f.preliminar)
     )
   from public.obra o
   where o.ambiente = p_ambiente

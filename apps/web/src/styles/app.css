@@ -12,10 +12,11 @@ body,
 }
 
 /* Topo todo preto (pedido do usuário, 08/12/2026): o fundo da página por trás
-   do app é preto, e o Safari pinta a faixa da barra de status com ele (o
+   do app é preto na metade de cima (embaixo segue o cinza, para o repuxo da
+   barra inferior não ficar preto), e o Safari pinta a faixa da barra de status com ele (o
    theme-color sozinho não basta no iOS). O app em si segue em #F6F6F6. */
 html {
-  background: var(--contro-black);
+  background: linear-gradient(var(--contro-black) 50%, var(--contro-bg-app) 50%);
 }
 
 .app-shell {
@@ -46,6 +47,9 @@ html {
    impressão só pegava o trecho visível (o PDF saía com 2 páginas). Na
    impressão, o conteúdo volta a ocupar a altura que precisar. */
 @media print {
+  html {
+    background: #fff;
+  }
   html,
   body,
   #root,

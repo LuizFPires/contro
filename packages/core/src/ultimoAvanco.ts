@@ -32,7 +32,7 @@ export interface UltimoAvanco {
 
 /**
  * Situação do avanço da obra. Sem nenhuma atualização, conta a partir do início
- * da obra (obra que ainda não começou não alerta). Obra a 100% não alerta.
+ * da obra (obra que ainda não começou não alerta). Obra a 100% (como aparece na tela) não alerta.
  */
 export function ultimoAvanco(
   em: string | null | undefined,
@@ -43,5 +43,7 @@ export function ultimoAvanco(
   const dia = em ? diaLocal(em) : null;
   const desde = dia ?? inicioObra;
   const diasParado = Math.max(0, diasCorridos(desde, hoje));
-  return { dia, diasParado, alerta: pct < 1 && diasParado >= DIAS_ALERTA_SEM_AVANCO };
+  // Compara o que a tela mostra: 99,6% aparece como 100% e não alerta.
+  const completa = Math.round(pct * 100) >= 100;
+  return { dia, diasParado, alerta: !completa && diasParado >= DIAS_ALERTA_SEM_AVANCO };
 }
