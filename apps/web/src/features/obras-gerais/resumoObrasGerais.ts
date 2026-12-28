@@ -121,7 +121,7 @@ export async function carregarResumoObrasGerais(
     supabase
       .from('tarefa')
       .select(
-        'id,obra_id,texto,responsavel_id,prazo,prazo_original,replanejamentos,status,vinculo_tipo,vinculo_id,' +
+        'id,obra_id,texto,responsavel_id,prazo,prazo_original,replanejamentos,status,vinculo_tipo,vinculo_id,vinculo_inicio,' +
           'origem_texto,observacao,responsavel_nome,avanco_pct,comentario,avanco_em,feita_em,' +
           'responsavel:pessoa!responsavel_id(nome),obra!inner(ambiente)',
       )

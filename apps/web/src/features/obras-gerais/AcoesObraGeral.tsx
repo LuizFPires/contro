@@ -5,7 +5,9 @@ import {
   podePlanejarObraGeral,
   rotuloPapelGeral,
   seloChipResponsavel,
+  tarefaConcluiAtividade,
   textoResumoSecoes,
+  textoTarefaConcluida,
 } from '@contro/core';
 import { Icon, useToast } from '@contro/ui';
 import { acoesVisiveis, secoesAcoes } from '../obras/acoesObra';
@@ -152,7 +154,7 @@ export function AcoesObraGeral({
 
   function concluir(t: TarefaObra) {
     // Tarefa da atividade: conclui-se a atividade na ficha (fecha a tarefa junto).
-    if (t.vinculo_tipo === 'atividade' && t.vinculo_id) {
+    if (tarefaConcluiAtividade(t) && t.vinculo_id) {
       onAbrirAtividade(t.obra_id, t.vinculo_id, filtroAtivo);
       return;
     }
@@ -160,7 +162,7 @@ export function AcoesObraGeral({
       onSuccess: () => {
         refazerResumo();
         showToast({
-          message: 'Tarefa concluída',
+          message: textoTarefaConcluida(t),
           onUndo: () => acoes.reabrir.mutate(alvo(t), { onSuccess: refazerResumo }),
         });
       },

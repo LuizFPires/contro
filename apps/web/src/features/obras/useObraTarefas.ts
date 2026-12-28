@@ -125,6 +125,7 @@ export function useTarefasAcoes() {
                 status: 'aberta',
                 vinculo_tipo: t.vinculoTipo ?? null,
                 vinculo_id: t.vinculoId ?? null,
+                vinculo_inicio: false,
                 origem_texto: t.origemTexto ?? null,
                 avanco_pct: 0,
                 comentario: null,

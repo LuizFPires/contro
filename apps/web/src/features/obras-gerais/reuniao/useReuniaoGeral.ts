@@ -128,7 +128,10 @@ export function useReuniaoGeral(obraId: string, data: string, criar: boolean) {
     // Resposta gravada junto com uma ação salva: o cancelQueries acima interrompeu a
     // recarga pedida pela ação; recarrega agora para trazer a ação nova ou remarcada.
     onSuccess: (_d, v) => {
-      if (v.tarefaId) void inval();
+      if (!v.tarefaId) return;
+      invalObra();
+      // A resposta marca no banco se a ação é de início: as listas releem.
+      void qc.invalidateQueries({ queryKey: ['tarefas', obraId] });
     },
     onError: (_e, _v, ctx) => {
       if (ctx) trocarResposta(ctx.k, ctx.antes.resposta ?? null, ctx.antes.tarefaId);

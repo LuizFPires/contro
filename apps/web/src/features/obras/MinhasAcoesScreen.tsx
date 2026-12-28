@@ -3,8 +3,10 @@ import {
   addDU,
   classificarAcoes,
   estadoAcao,
+  tarefaConcluiAtividade,
   textoReplanejamento,
   textoResumoSecoes,
+  textoTarefaConcluida,
 } from '@contro/core';
 import { BottomSheet, Icon, useToast } from '@contro/ui';
 import { EscolherData } from '../../components/EscolherData';
@@ -94,12 +96,15 @@ export function MinhasAcoesScreen({
       acoes.avancar.mutate({ ...alvo, pct: v.pct, comentario });
     }
     setSel(null);
-    if (v.pct === 'feita' && t.vinculo_tipo === 'atividade' && t.vinculo_id) {
+    if (v.pct === 'feita' && tarefaConcluiAtividade(t)) {
       setCamera(t); // atividade → câmera (conclui a atividade e a tarefa)
     } else if (v.pct === 'feita') {
       acoes.concluir.mutate(alvo, {
         onSuccess: () =>
-          showToast({ message: 'Ação concluída', onUndo: () => acoes.reabrir.mutate(alvo) }),
+          showToast({
+            message: textoTarefaConcluida(t, 'Ação concluída'),
+            onUndo: () => acoes.reabrir.mutate(alvo),
+          }),
       });
     } else {
       showToast({ message: 'Avanço salvo' });

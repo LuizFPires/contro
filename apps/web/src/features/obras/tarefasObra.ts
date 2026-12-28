@@ -18,6 +18,8 @@ export interface TarefaObra {
   status: StatusTarefa;
   vinculo_tipo: 'providencia' | 'atividade' | null;
   vinculo_id: string | null;
+  /** Ação de início (criada na reunião): dar baixa não conclui a atividade. */
+  vinculo_inicio: boolean;
   origem_texto: string | null;
   /** Avanço informado (0..99) e comentário de quem cuida. */
   avanco_pct: number;
@@ -37,6 +39,7 @@ export interface LinhaTarefa {
   status: StatusTarefa;
   vinculo_tipo: 'providencia' | 'atividade' | null;
   vinculo_id: string | null;
+  vinculo_inicio: boolean;
   origem_texto: string | null;
   observacao: string | null;
   responsavel_nome: string | null;
@@ -52,7 +55,7 @@ export async function loadTarefas(obraId: string): Promise<TarefaObra[]> {
   const { data } = await supabase
     .from('tarefa')
     .select(
-      'id,obra_id,texto,responsavel_id,prazo,prazo_original,replanejamentos,status,vinculo_tipo,vinculo_id,origem_texto,observacao,responsavel_nome,' +
+      'id,obra_id,texto,responsavel_id,prazo,prazo_original,replanejamentos,status,vinculo_tipo,vinculo_id,vinculo_inicio,origem_texto,observacao,responsavel_nome,' +
         'avanco_pct,comentario,avanco_em,feita_em,' +
         'responsavel:pessoa!responsavel_id(nome)',
     )
@@ -79,6 +82,7 @@ export function tarefaDaLinha(l: LinhaTarefa): TarefaObra {
     status: l.status,
     vinculo_tipo: l.vinculo_tipo,
     vinculo_id: l.vinculo_id,
+    vinculo_inicio: l.vinculo_inicio,
     origem_texto: l.origem_texto,
     avanco_pct: l.avanco_pct ?? 0,
     comentario: l.comentario,

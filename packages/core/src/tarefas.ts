@@ -17,6 +17,29 @@ export function tarefaAtrasada(t: Pick<Tarefa, 'status' | 'prazo'>, hoje: DataIS
   return t.status === 'aberta' && t.prazo < hoje;
 }
 
+/**
+ * Dar baixa nesta tarefa conclui a atividade vinculada? Sim na ação de término
+ * ("Garantir conclusão", atividade atribuída); não na ação de início
+ * ("Mobilizar início"), que fecha só a tarefa (28/12/2026).
+ */
+export function tarefaConcluiAtividade(t: {
+  vinculo_tipo: string | null;
+  vinculo_id: string | null;
+  vinculo_inicio: boolean;
+}): boolean {
+  return t.vinculo_tipo === 'atividade' && Boolean(t.vinculo_id) && !t.vinculo_inicio;
+}
+
+/** Aviso ao dar baixa numa tarefa que não conclui atividade. */
+export function textoTarefaConcluida(
+  t: { vinculo_tipo: string | null; vinculo_inicio: boolean },
+  padrao = 'Tarefa concluída',
+): string {
+  return t.vinculo_tipo === 'atividade' && t.vinculo_inicio
+    ? 'Início confirmado · a atividade segue aberta'
+    : padrao;
+}
+
 export interface TarefasClassificadas<T extends Tarefa> {
   atrasadas: T[]; // abertas vencidas, por prazo
   abertas: T[]; // abertas no prazo, por prazo

@@ -4,7 +4,9 @@ import {
   nomeCurto,
   providenciaParaAcaoBase,
   seloChipResponsavel,
+  tarefaConcluiAtividade,
   textoResumoSecoes,
+  textoTarefaConcluida,
   type AtividadeSemDono,
   type ProvidenciaSemDono,
 } from '@contro/core';
@@ -116,13 +118,16 @@ export function TarefasScreen({
   const alvo = (t: TarefaObra) => ({ obraId: t.obra_id, id: t.id });
 
   function concluir(t: TarefaObra) {
-    if (t.vinculo_tipo === 'atividade' && t.vinculo_id) {
+    if (tarefaConcluiAtividade(t)) {
       setCamera(t); // atividade → câmera (conclui a atividade e a tarefa)
       return;
     }
     acoes.concluir.mutate(alvo(t), {
       onSuccess: () =>
-        showToast({ message: 'Tarefa concluída', onUndo: () => acoes.reabrir.mutate(alvo(t)) }),
+        showToast({
+          message: textoTarefaConcluida(t),
+          onUndo: () => acoes.reabrir.mutate(alvo(t)),
+        }),
     });
   }
 
