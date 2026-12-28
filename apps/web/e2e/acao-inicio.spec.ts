@@ -48,6 +48,8 @@ test('baixa na ação de início não conclui a atividade; na de término abre a
     ]),
   });
 
+  // Sai da obra antes: recarregar dentro dela volta para ela.
+  await page.getByRole('button', { name: 'Voltar para obras' }).click();
   await page.reload();
   await page.getByRole('button', { name: 'Obras', exact: true }).click();
   await page.getByText('Ações da equipe').first().click();
