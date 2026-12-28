@@ -12,7 +12,7 @@ insert into obra (id, nome, inicio, modelo_rotulo, ambiente) values
   ('00000000-0000-0000-0000-00000007af01', 'Inicio K', '2033-03-07', 'x', 'contorno');
 insert into obra_fase (id, obra_id, ordem, titulo) values
   ('00000000-0000-0000-0000-00000007af02', '00000000-0000-0000-0000-00000007af01', 1, 'Fase');
-insert into obra_atividade (id, obra_id, fase_id, ordem, nome, prazo_du, avanco_pct) values
+insert into obra_atividade (id, obra_id, fase_id, ordem, nome, duracao_du, avanco_pct) values
   ('00000000-0000-0000-0000-00000007aa01', '00000000-0000-0000-0000-00000007af01',
    '00000000-0000-0000-0000-00000007af02', 1, 'Drenos', 5, 25);
 create temp table r (k text primary key, id uuid);
