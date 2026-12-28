@@ -22,6 +22,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000007a0d1","role":"authenticated"}';
 insert into r select 'reuniao', abrir_reuniao('2033-03-07');
 insert into r select k, salvar_tarefa(
+  p_id => null, p_responsavel_id => null,
   p_obra_id => '00000000-0000-0000-0000-00000007af01', p_texto => k, p_prazo => '2033-03-08',
   p_vinculo_tipo => 'atividade', p_vinculo_id => '00000000-0000-0000-0000-00000007aa01')
 from unnest(array['semana_comecar', 'passada_comecar', 'semana_concluir', 'avulsa']) k;
