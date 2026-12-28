@@ -94,6 +94,8 @@ function tarefaObra(t: TarefaAtrib): TarefaObra {
     status: t.concluido ? 'feita' : 'aberta',
     vinculo_tipo: t.vinculoTipo,
     vinculo_id: t.vinculoId,
+    // Só para a folha de edição; quem decide a baixa lê a tarefa do banco.
+    vinculo_inicio: false,
     origem_texto: t.origem,
     avanco_pct: t.avancoPct,
     comentario: t.comentario,

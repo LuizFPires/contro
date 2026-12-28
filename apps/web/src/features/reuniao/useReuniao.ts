@@ -103,6 +103,10 @@ export function useReuniao(data: string, criar = true) {
       trocarResposta(k, v.resposta, v.tarefaId ?? antes.tarefaId);
       return { k, antes };
     },
+    // A resposta com ação marca no banco se ela é de início: as listas releem.
+    onSuccess: (_d, v) => {
+      if (v.tarefaId) void qc.invalidateQueries({ queryKey: ['tarefas', v.obraId] });
+    },
     // Sucesso não recarrega a pauta (a resposta já está no cache). Erro desfaz só
     // esta resposta (as outras, tocadas depois, ficam) e confere com o servidor.
     onError: (_e, _v, ctx) => {

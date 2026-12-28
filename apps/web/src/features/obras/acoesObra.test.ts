@@ -34,6 +34,7 @@ const tarefa = (o: Partial<TarefaObra> = {}): TarefaObra => ({
   status: 'aberta',
   vinculo_tipo: null,
   vinculo_id: null,
+  vinculo_inicio: false,
   origem_texto: null,
   avanco_pct: 0,
   comentario: null,

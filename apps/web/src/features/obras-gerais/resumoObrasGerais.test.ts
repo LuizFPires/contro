@@ -125,6 +125,7 @@ function tarefaLinha(o: Record<string, unknown>) {
     status: 'aberta',
     vinculo_tipo: null,
     vinculo_id: null,
+    vinculo_inicio: false,
     origem_texto: null,
     observacao: null,
     responsavel_nome: null,

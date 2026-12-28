@@ -21,6 +21,7 @@ const linha = (o: Partial<LinhaTarefa> = {}): LinhaTarefa => ({
   status: 'aberta',
   vinculo_tipo: 'providencia',
   vinculo_id: 'p1',
+  vinculo_inicio: false,
   origem_texto: 'Providência da obra',
   observacao: 'Ver com o fornecedor de sempre',
   responsavel_nome: 'Maria Souza',
